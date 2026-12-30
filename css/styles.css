@@ -1197,8 +1197,12 @@ textarea::placeholder {
   color: var(--brand);
 }
 
-.footer-copy {
-  font-size: 0.86rem;
+.footer-legal {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  line-height: 1.55;
   color: var(--muted-light);
 }
 
