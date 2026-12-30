@@ -424,6 +424,36 @@ textarea:focus-visible {
   position: relative;
 }
 
+.hero-inset {
+  position: absolute;
+  top: 1.25rem;
+  right: -1rem;
+  width: clamp(118px, 14vw, 152px);
+  padding: 0.35rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  animation: floatBadge 6.2s ease-in-out 0.8s infinite;
+}
+
+.hero-inset img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) - 5px);
+}
+
+.hero-inset figcaption {
+  margin-top: 0.32rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .media-frame {
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -1251,6 +1281,11 @@ textarea::placeholder {
     bottom: 1rem;
   }
 
+  .hero-inset {
+    top: 1rem;
+    right: 1rem;
+  }
+
   .pillars-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1389,6 +1424,13 @@ textarea::placeholder {
 }
 
 @media (max-width: 560px) {
+  .hero-inset {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 104px;
+    animation: none;
+  }
+
   .hero-badge {
     position: static;
     margin-top: 1rem;
@@ -1450,6 +1492,10 @@ textarea::placeholder {
 @media (max-height: 520px) and (orientation: landscape) {
   .hero {
     padding: 2rem 0 2.5rem;
+  }
+
+  .hero-inset {
+    display: none;
   }
 
   .hero-badge {
@@ -1553,6 +1599,7 @@ textarea::placeholder {
 
   .hero-copy > *,
   .hero-media,
+  .hero-inset,
   .hero-badge,
   .badge-dot,
   .marquee-track,
