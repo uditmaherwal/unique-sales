@@ -1569,4 +1569,114 @@ textarea::placeholder {
   .scroll-progress {
     display: none;
   }
+
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
+}
+
+/* Subtle context-aware cursor follower (pointer devices only) */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 69, 0, 0.55);
+  background: rgba(255, 69, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.2s ease,
+    width 0.22s var(--ease-out),
+    height 0.22s var(--ease-out),
+    padding 0.22s var(--ease-out),
+    background-color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.cursor-ring__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, transform 0.2s var(--ease-out);
+}
+
+.cursor-dot.is-visible,
+.cursor-ring.is-visible {
+  opacity: 1;
+}
+
+.cursor-ring.is-hover {
+  width: 48px;
+  height: 48px;
+  border-color: var(--brand);
+  background: rgba(255, 69, 0, 0.12);
+}
+
+.cursor-ring.is-label {
+  width: auto;
+  min-width: 68px;
+  height: 28px;
+  padding: 0 0.72rem;
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.cursor-ring.is-label .cursor-ring__label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor-ring.is-wa {
+  border-color: #1FA855;
+  background: rgba(31, 168, 85, 0.14);
+}
+
+.cursor-ring.is-on-dark {
+  border-color: rgba(245, 244, 240, 0.7);
+  background: rgba(245, 244, 240, 0.08);
+}
+
+.cursor-ring.is-on-dark.is-hover {
+  border-color: var(--brand);
+  background: rgba(255, 69, 0, 0.18);
+}
+
+.cursor-dot.is-hidden,
+.cursor-ring.is-hidden {
+  opacity: 0 !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
 }
