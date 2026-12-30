@@ -143,20 +143,48 @@ if ("IntersectionObserver" in window && revealTargets.length > 0) {
   revealTargets.forEach((el) => el.classList.add("is-visible"));
 }
 
-// Catalog category filtering with crisp re-entry animation
-const filterButtons = document.querySelectorAll(".filter-pill");
+// iOS-style gliding segmented filter bar + drag-to-glide + keyboard arrows
+const filterBar = document.querySelector(".filter-bar");
+const filterButtons = Array.from(document.querySelectorAll(".filter-pill"));
 const partCards = document.querySelectorAll(".part-card");
 
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const category = button.dataset.filter;
+if (filterBar && filterButtons.length > 0) {
+  const thumb = document.createElement("span");
+  thumb.className = "filter-thumb";
+  thumb.setAttribute("aria-hidden", "true");
+  filterBar.prepend(thumb);
 
-    filterButtons.forEach((btn) => {
-      const active = btn === button;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
+  let activeButton =
+    filterButtons.find((btn) => btn.classList.contains("is-active")) || filterButtons[0];
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragOffset = 0;
+  let dragMoved = false;
+  let dragPointerId = null;
 
+  const moveThumbTo = (btn, immediate = false) => {
+    if (!btn) return;
+    if (immediate) {
+      thumb.style.transition = "none";
+    }
+    const left = btn.offsetLeft;
+    const width = btn.offsetWidth;
+    thumb.style.width = `${width}px`;
+    thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+    if (immediate) {
+      void thumb.offsetWidth;
+      thumb.style.transition = "";
+    }
+    thumb.classList.add("is-ready");
+  };
+
+  const ensurePillVisible = (btn) => {
+    if (filterBar.scrollWidth <= filterBar.clientWidth) return;
+    const targetLeft = btn.offsetLeft - (filterBar.clientWidth - btn.offsetWidth) / 2;
+    filterBar.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  };
+
+  const filterCatalog = (category) => {
     let visibleIndex = 0;
     partCards.forEach((card) => {
       const matches = category === "all" || card.dataset.category === category;
@@ -165,7 +193,6 @@ filterButtons.forEach((button) => {
         card.classList.remove("is-hidden");
         card.classList.add("is-visible");
         card.style.animationDelay = `${visibleIndex * 55}ms`;
-        // Force reflow so filter animation replays cleanly
         void card.offsetWidth;
         card.classList.add("is-filtering");
         visibleIndex += 1;
@@ -173,8 +200,140 @@ filterButtons.forEach((button) => {
         card.classList.add("is-hidden");
       }
     });
+  };
+
+  const selectButton = (button, { shouldFilter = true, scrollIntoView = true, immediate = false } = {}) => {
+    if (!button) return;
+    const changed = button !== activeButton;
+    activeButton = button;
+
+    filterButtons.forEach((btn) => {
+      const active = btn === button;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+      btn.tabIndex = active ? 0 : -1;
+    });
+
+    moveThumbTo(button, immediate);
+    if (scrollIntoView) {
+      ensurePillVisible(button);
+    }
+    if (shouldFilter && changed) {
+      filterCatalog(button.dataset.filter);
+    }
+  };
+
+  const getNearestButton = (xInBar) => {
+    let best = activeButton;
+    let minDist = Infinity;
+    filterButtons.forEach((btn) => {
+      const center = btn.offsetLeft + btn.offsetWidth / 2;
+      const dist = Math.abs(xInBar - center);
+      if (dist < minDist) {
+        minDist = dist;
+        best = btn;
+      }
+    });
+    return best;
+  };
+
+  // Initialize thumb position once layout & fonts are ready
+  moveThumbTo(activeButton, true);
+  filterButtons.forEach((btn) => {
+    btn.tabIndex = btn === activeButton ? 0 : -1;
   });
-});
+  window.addEventListener("load", () => moveThumbTo(activeButton, true));
+  window.addEventListener("resize", () => moveThumbTo(activeButton, true));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => moveThumbTo(activeButton, true));
+  }
+
+  // Click selection
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (dragMoved) {
+        dragMoved = false;
+        return;
+      }
+      selectButton(button);
+    });
+
+    // Keyboard Left/Right navigation
+    button.addEventListener("keydown", (event) => {
+      const idx = filterButtons.indexOf(button);
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const dir = event.key === "ArrowRight" ? 1 : -1;
+        const nextBtn = filterButtons[(idx + dir + filterButtons.length) % filterButtons.length];
+        selectButton(nextBtn);
+        nextBtn.focus();
+      }
+    });
+  });
+
+  // Pointer drag-to-glide (native horizontal scroll on overflowing touch screens)
+  filterBar.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    if (event.pointerType === "touch" && filterBar.scrollWidth > filterBar.clientWidth) return;
+    isDragging = true;
+    dragMoved = false;
+    dragPointerId = event.pointerId;
+    dragStartX = event.clientX;
+    dragOffset = activeButton.offsetLeft;
+    filterBar.classList.add("is-dragging");
+  });
+
+  filterBar.addEventListener("pointermove", (event) => {
+    if (!isDragging || event.pointerId !== dragPointerId) return;
+    const dx = event.clientX - dragStartX;
+    if (!dragMoved && Math.abs(dx) < 6) return;
+
+    if (!dragMoved) {
+      dragMoved = true;
+      filterBar.setPointerCapture?.(event.pointerId);
+    }
+
+    const minX = filterButtons[0].offsetLeft;
+    const last = filterButtons[filterButtons.length - 1];
+    const maxX = last.offsetLeft + last.offsetWidth - thumb.offsetWidth;
+    const nextX = Math.max(minX, Math.min(maxX, dragOffset + dx));
+
+    const barRect = filterBar.getBoundingClientRect();
+    const pointerInBar = event.clientX - barRect.left + filterBar.scrollLeft;
+    const hovered = getNearestButton(pointerInBar);
+
+    thumb.style.width = `${hovered.offsetWidth}px`;
+    thumb.style.transform = `translate3d(${Math.min(nextX, last.offsetLeft + last.offsetWidth - hovered.offsetWidth)}px, 0, 0)`;
+
+    if (hovered !== activeButton) {
+      activeButton = hovered;
+      filterButtons.forEach((btn) => {
+        const active = btn === hovered;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+      });
+      filterCatalog(hovered.dataset.filter);
+    }
+  });
+
+  const endDrag = (event) => {
+    if (!isDragging || (event.pointerId !== undefined && event.pointerId !== dragPointerId)) return;
+    isDragging = false;
+    dragPointerId = null;
+    filterBar.classList.remove("is-dragging");
+    moveThumbTo(activeButton);
+    if (dragMoved) {
+      ensurePillVisible(activeButton);
+      window.setTimeout(() => {
+        dragMoved = false;
+      }, 0);
+    }
+  };
+
+  filterBar.addEventListener("pointerup", endDrag);
+  filterBar.addEventListener("pointercancel", endDrag);
+}
 
 // Pre-fill quote form when clicking "Inquire about this product"
 const notesField = document.getElementById("notes");
