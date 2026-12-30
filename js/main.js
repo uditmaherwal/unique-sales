@@ -465,7 +465,7 @@ document.querySelectorAll(".part-cta").forEach((cta) => {
   cta.addEventListener("click", () => {
     const partName = cta.dataset.part;
     if (notesField && partName) {
-      notesField.value = `Inquiry for: ${partName}\nSize / mesh / machine model: \nQuantity: `;
+      notesField.value = `Inquiry for: ${partName}\nSize / mesh / HP / length: \nMachine model (if applicable): \nQuantity: `;
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
       window.setTimeout(() => notesField.focus({ preventScroll: true }), 450);
     }
