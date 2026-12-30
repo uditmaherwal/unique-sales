@@ -1071,24 +1071,6 @@ textarea::placeholder {
   color: var(--muted-light);
 }
 
-.footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.65rem;
-  margin-top: 0.45rem;
-  font-size: 0.84rem;
-}
-
-.footer-meta a {
-  color: var(--bg-color);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.footer-meta a:hover {
-  color: var(--brand);
-}
-
 /* Floating WhatsApp button */
 .wa-fab {
   position: fixed;
@@ -1161,8 +1143,7 @@ textarea::placeholder {
 [data-theme="dark"] .pillar-card h3,
 [data-theme="dark"] .spec-panel h3,
 [data-theme="dark"] .spec-list strong,
-[data-theme="dark"] .footer-links a,
-[data-theme="dark"] .footer-meta a {
+[data-theme="dark"] .footer-links a {
   color: #F5F4F0;
 }
 
