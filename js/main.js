@@ -176,7 +176,7 @@ filterButtons.forEach((button) => {
   });
 });
 
-// Pre-fill quote form when clicking "Inquire about this part"
+// Pre-fill quote form when clicking "Inquire about this product"
 const notesField = document.getElementById("notes");
 document.querySelectorAll(".part-cta").forEach((cta) => {
   cta.addEventListener("click", () => {
@@ -213,7 +213,7 @@ if (quoteForm && statusEl) {
     if (email) {
       lines.push(`Email: ${email}`);
     }
-    lines.push("", "Part details & quantity:", notes);
+    lines.push("", "Product details & quantity:", notes);
 
     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
