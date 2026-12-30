@@ -213,11 +213,13 @@ h3 {
   transition: transform 0.25s var(--ease-out);
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.is-current {
   color: var(--ink);
 }
 
-.nav-links a:hover::after {
+.nav-links a:hover::after,
+.nav-links a.is-current::after {
   transform: scaleX(1);
 }
 
@@ -902,18 +904,42 @@ textarea:focus-visible {
 }
 
 .spec-list li {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid var(--border-light);
   font-size: 0.92rem;
 }
 
-.spec-list li:last-child {
-  border-bottom: 0;
+.spec-list li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--border-light);
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: transform 0.65s var(--ease-out);
 }
+
+.spec-list li:last-child::after {
+  display: none;
+}
+
+.js-ready .spec-panel:not(.is-visible) .spec-list li::after {
+  transform: scaleX(0);
+}
+
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(1)::after { transition-delay: 0.12s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(2)::after { transition-delay: 0.2s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(3)::after { transition-delay: 0.28s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(4)::after { transition-delay: 0.36s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(5)::after { transition-delay: 0.44s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(6)::after { transition-delay: 0.52s; }
 
 .spec-list span {
   color: var(--muted-light);
@@ -1615,6 +1641,57 @@ textarea::placeholder {
   transform: translateY(0);
 }
 
+/* Subtle image curtain settle on scroll reveal */
+.js-ready .part-card .part-img img {
+  clip-path: inset(0 0 8% 0);
+  transform: scale(1.06);
+  transition:
+    clip-path 0.75s var(--ease-out),
+    transform 0.75s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js-ready .part-card.is-visible .part-img img {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+
+.js-ready .part-card.is-visible:hover .part-img img {
+  transition-delay: 0ms;
+  transition-duration: 0.4s;
+  transform: scale(1.045);
+}
+
+/* Circular theme-switch reveal (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Smooth fallback color morph on browsers without View Transitions */
+html.is-theme-morphing,
+html.is-theme-morphing body,
+html.is-theme-morphing header,
+html.is-theme-morphing section,
+html.is-theme-morphing .card,
+html.is-theme-morphing .part-card,
+html.is-theme-morphing .pillar-card,
+html.is-theme-morphing .app-item,
+html.is-theme-morphing .quote-card,
+html.is-theme-morphing .spec-panel,
+html.is-theme-morphing .contact-details {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1631,6 +1708,13 @@ textarea::placeholder {
 
   .js-ready [data-reveal] {
     opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .js-ready .part-card .part-img img,
+  .js-ready .spec-panel:not(.is-visible) .spec-list li::after {
+    clip-path: none !important;
     transform: none !important;
     transition: none !important;
   }

@@ -29,11 +29,47 @@ if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     const next =
       document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(next);
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch (e) {
-      // Ignore storage errors
+    const persist = () => {
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    };
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !reduceMotion) {
+      const rect = themeToggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(persist);
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      }).catch(() => {});
+    } else {
+      document.documentElement.classList.add("is-theme-morphing");
+      persist();
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("is-theme-morphing");
+      }, 320);
     }
   });
 }
@@ -64,6 +100,94 @@ const updateScrollUI = () => {
 updateScrollUI();
 window.addEventListener("scroll", updateScrollUI, { passive: true });
 window.addEventListener("resize", updateScrollUI, { passive: true });
+
+// Motion-safe enhancements (counters, hero parallax, active section scroll-spy)
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 1) Animated hero stat counters
+if (!prefersReducedMotion) {
+  const factValues = document.querySelectorAll(".hero-facts dt");
+  if (factValues.length >= 2) {
+    const countEl = factValues[0];
+    const meshEl = factValues[1];
+    const targetCount = parseInt(countEl.textContent, 10);
+    const meshUnit = meshEl.querySelector(".unit");
+    const duration = 850;
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      if (!Number.isNaN(targetCount)) {
+        const val = Math.round(eased * targetCount);
+        countEl.textContent = String(val).padStart(2, "0");
+      }
+      if (meshUnit) {
+        const minV = (eased * 0.5).toFixed(1);
+        const maxV = Math.round(eased * 6);
+        meshEl.replaceChildren(
+          document.createTextNode(`${t < 1 ? minV : "0.5"}–${maxV}`),
+          meshUnit
+        );
+      }
+      if (t < 1) {
+        window.requestAnimationFrame(tick);
+      }
+    };
+    window.requestAnimationFrame(tick);
+  }
+}
+
+// 2) Subtle GPU-only parallax on hero photo & Components badge (desktop/tablet)
+const heroSection = document.querySelector(".hero");
+const heroFrame = document.querySelector(".media-frame");
+const heroBadge = document.querySelector(".hero-badge");
+
+if (!prefersReducedMotion && heroSection && heroFrame && heroBadge) {
+  let parallaxRaf = null;
+  const updateParallax = () => {
+    parallaxRaf = null;
+    if (window.innerWidth <= 560) {
+      heroFrame.style.transform = "";
+      heroBadge.style.translate = "";
+      return;
+    }
+    const scrollY = window.scrollY;
+    const limit = heroSection.offsetHeight + 120;
+    if (scrollY > limit) return;
+    const ratio = Math.min(1, Math.max(0, scrollY / limit));
+    heroFrame.style.transform = `translate3d(0, ${(ratio * 26).toFixed(1)}px, 0)`;
+    heroBadge.style.translate = `0 ${(-ratio * 14).toFixed(1)}px`;
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!parallaxRaf) {
+      parallaxRaf = window.requestAnimationFrame(updateParallax);
+    }
+  }, { passive: true });
+}
+
+// 3) Active section scroll-spy in navbar
+const navAnchorLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+const trackedSections = navAnchorLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window && trackedSections.length > 0) {
+  const spy = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = `#${entry.target.id}`;
+        navAnchorLinks.forEach((link) => {
+          link.classList.toggle("is-current", link.getAttribute("href") === id);
+        });
+      });
+    },
+    { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+  );
+  trackedSections.forEach((sec) => spy.observe(sec));
+}
 
 // Mobile navigation toggle
 const menuToggle = document.querySelector(".menu-toggle");
