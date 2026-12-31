@@ -138,26 +138,23 @@ if (!prefersReducedMotion) {
   }
 }
 
-// 2) Subtle GPU-only parallax on hero photo & Components badge (desktop/tablet)
+// 2) Subtle GPU-only inner zoom-drift on hero photo as you scroll past
 const heroSection = document.querySelector(".hero");
-const heroFrame = document.querySelector(".media-frame");
-const heroBadge = document.querySelector(".hero-badge");
+const heroImg = document.querySelector(".media-frame img");
 
-if (!prefersReducedMotion && heroSection && heroFrame && heroBadge) {
+if (!prefersReducedMotion && heroSection && heroImg) {
   let parallaxRaf = null;
   const updateParallax = () => {
     parallaxRaf = null;
     if (window.innerWidth <= 560) {
-      heroFrame.style.transform = "";
-      heroBadge.style.translate = "";
+      heroImg.style.transform = "";
       return;
     }
     const scrollY = window.scrollY;
     const limit = heroSection.offsetHeight + 120;
     if (scrollY > limit) return;
     const ratio = Math.min(1, Math.max(0, scrollY / limit));
-    heroFrame.style.transform = `translate3d(0, ${(ratio * 26).toFixed(1)}px, 0)`;
-    heroBadge.style.translate = `0 ${(-ratio * 14).toFixed(1)}px`;
+    heroImg.style.transform = `translate3d(0, ${(ratio * 22).toFixed(1)}px, 0) scale(${(1 + ratio * 0.04).toFixed(3)})`;
   };
 
   window.addEventListener("scroll", () => {

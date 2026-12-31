@@ -349,19 +349,21 @@ textarea:focus-visible {
   margin-top: 0.85rem;
 }
 
-/* Hero */
+/* Hero — Swiss Magazine / Industrial Catalog Cover */
 .hero {
-  padding: clamp(3.5rem, 7vw, 6.25rem) 0 clamp(5rem, 8vw, 7rem);
+  padding: clamp(2.75rem, 5.5vw, 4.75rem) 0 clamp(3.5rem, 6vw, 5.25rem);
 }
 
-.hero-grid {
+.hero-top {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-  align-items: center;
-  gap: clamp(2.25rem, 4.5vw, 4rem);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
-.hero-grid > *,
+.hero-top > *,
+.hero-stage > *,
 .pillars-grid > *,
 .parts-grid > *,
 .split-grid > *,
@@ -370,60 +372,38 @@ textarea:focus-visible {
 }
 
 .hero h1 {
-  font-size: clamp(2.7rem, 5.4vw, 4.5rem);
+  font-size: clamp(2.6rem, 5.2vw, 4.65rem);
   font-weight: 600;
   line-height: 1.02;
-  max-width: 11ch;
+  max-width: 13ch;
 }
 
 .hero-lead {
-  margin-top: 1.4rem;
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   color: var(--muted);
-  max-width: 48ch;
-  line-height: 1.65;
+  max-width: 46ch;
+  line-height: 1.62;
 }
 
 .hero-actions {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
-.hero-facts {
-  margin-top: 3rem;
+.hero-stage {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.hero-facts dt {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.hero-facts .unit {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--muted);
-  margin-left: 2px;
-}
-
-.hero-facts dd {
-  margin-top: 0.25rem;
-  font-size: 0.86rem;
-  color: var(--muted);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 290px);
+  align-items: stretch;
+  gap: 1.35rem;
 }
 
 .hero-media {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .media-frame {
@@ -431,6 +411,8 @@ textarea:focus-visible {
   overflow: hidden;
   background: var(--surface-shaded);
   aspect-ratio: 4 / 3;
+  max-height: 540px;
+  width: 100%;
   box-shadow: var(--shadow-soft);
 }
 
@@ -438,44 +420,83 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
 }
 
-.hero-badge {
-  position: absolute;
-  left: 1.25rem;
-  bottom: -2rem;
+.hero-caption {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  background: var(--surface-card);
-  padding: 0.85rem 1.15rem;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
-  animation: floatBadge 5.5s ease-in-out infinite;
+  gap: 0.5rem 0.65rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  padding-inline: 0.25rem;
+}
+
+.hero-caption strong {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.caption-sep {
+  opacity: 0.55;
 }
 
 .badge-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--brand);
   flex-shrink: 0;
   animation: pulseDot 2.4s ease-in-out infinite;
 }
 
-.hero-badge strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  color: var(--ink);
-  line-height: 1.2;
+.hero-facts {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding-bottom: 1.85rem;
 }
 
-.hero-badge span {
-  display: block;
-  font-size: 0.78rem;
+.hero-fact-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1.6rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+
+.hero-fact-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-facts dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.hero-facts .unit {
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--muted);
-  margin-top: 0.15rem;
+  margin-left: 2px;
+}
+
+.hero-facts dd {
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 /* Industrial Marquee Strip */
@@ -1472,6 +1493,7 @@ textarea::placeholder {
   .btn:hover,
   .theme-toggle:hover,
   .wa-fab:hover,
+  .hero-fact-card:hover,
   .pillar-card:hover,
   .part-card:hover,
   .part-card:hover .part-img img,
@@ -1482,7 +1504,8 @@ textarea::placeholder {
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .hero-grid,
+  .hero-top,
+  .hero-stage,
   .split-grid,
   .contact-grid {
     grid-template-columns: 1fr;
@@ -1492,9 +1515,18 @@ textarea::placeholder {
     max-width: 15ch;
   }
 
-  .hero-badge {
-    left: 1rem;
-    bottom: -1.85rem;
+  .hero-facts {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: 0;
+  }
+
+  .hero-facts dt {
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  }
+
+  .media-frame {
+    max-height: none;
   }
 
   .spec-panel {
@@ -1637,12 +1669,6 @@ textarea::placeholder {
 }
 
 @media (max-width: 560px) {
-  .hero-badge {
-    position: static;
-    margin-top: 1rem;
-    animation: none;
-  }
-
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
@@ -1655,11 +1681,28 @@ textarea::placeholder {
 
   .hero-facts {
     grid-template-columns: 1fr;
-    gap: 1.1rem;
+    gap: 0.75rem;
+  }
+
+  .hero-fact-card {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .hero-facts dd {
+    margin-top: 0;
+    text-align: right;
   }
 
   .hero-facts dt {
     white-space: normal;
+  }
+
+  .caption-sep {
+    display: none;
   }
 
   .spec-list li {
@@ -1699,12 +1742,6 @@ textarea::placeholder {
   .hero {
     padding: 2rem 0 2.5rem;
   }
-
-  .hero-badge {
-    position: static;
-    margin-top: 0.85rem;
-    animation: none;
-  }
 }
 
 /* Animations & Scroll Reveals */
@@ -1727,15 +1764,6 @@ textarea::placeholder {
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes floatBadge {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
   }
 }
 
@@ -1809,19 +1837,24 @@ textarea::placeholder {
   }
 }
 
-.hero-copy > * {
+.hero-top > * {
   animation: heroRise 0.7s var(--ease-out) both;
 }
 
-.hero-copy > *:nth-child(1) { animation-delay: 0.05s; }
-.hero-copy > *:nth-child(2) { animation-delay: 0.14s; }
-.hero-copy > *:nth-child(3) { animation-delay: 0.23s; }
-.hero-copy > *:nth-child(4) { animation-delay: 0.32s; }
-.hero-copy > *:nth-child(5) { animation-delay: 0.41s; }
+.hero-top > *:nth-child(1) { animation-delay: 0.06s; }
+.hero-top > *:nth-child(2) { animation-delay: 0.16s; }
 
 .hero-media {
   animation: heroMediaIn 0.85s var(--ease-out) 0.18s both;
 }
+
+.hero-fact-card {
+  animation: heroRise 0.65s var(--ease-out) both;
+}
+
+.hero-fact-card:nth-child(1) { animation-delay: 0.24s; }
+.hero-fact-card:nth-child(2) { animation-delay: 0.32s; }
+.hero-fact-card:nth-child(3) { animation-delay: 0.4s; }
 
 .js-ready [data-reveal] {
   opacity: 0;
@@ -1891,9 +1924,9 @@ html.is-theme-morphing .contact-details {
     scroll-behavior: auto;
   }
 
-  .hero-copy > *,
+  .hero-top > *,
   .hero-media,
-  .hero-badge,
+  .hero-fact-card,
   .badge-dot,
   .marquee-track,
   .part-card.is-filtering {
