@@ -887,6 +887,18 @@ textarea:focus-visible {
   align-items: stretch;
 }
 
+.part-card--featured-flip {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+}
+
+.part-card--featured-flip .part-img {
+  order: 2;
+}
+
+.part-card--featured-flip .part-body {
+  order: 1;
+}
+
 .part-card--featured .part-img {
   aspect-ratio: auto;
   min-height: 290px;
@@ -1059,6 +1071,7 @@ textarea:focus-visible {
 .js-ready .spec-panel.is-visible .spec-list li:nth-child(4)::after { transition-delay: 0.36s; }
 .js-ready .spec-panel.is-visible .spec-list li:nth-child(5)::after { transition-delay: 0.44s; }
 .js-ready .spec-panel.is-visible .spec-list li:nth-child(6)::after { transition-delay: 0.52s; }
+.js-ready .spec-panel.is-visible .spec-list li:nth-child(7)::after { transition-delay: 0.6s; }
 
 .spec-list span {
   color: var(--muted-light);
@@ -1508,6 +1521,11 @@ textarea::placeholder {
 
   .part-card--featured {
     grid-template-columns: 1fr;
+  }
+
+  .part-card--featured-flip .part-img,
+  .part-card--featured-flip .part-body {
+    order: 0;
   }
 
   .part-card--featured .part-img {
