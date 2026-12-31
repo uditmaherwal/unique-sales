@@ -664,27 +664,10 @@ textarea:focus-visible {
   opacity: 1;
 }
 
-.pillar-card .mono-num {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.28rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(255, 69, 0, 0.16);
-  border: 1px solid rgba(255, 110, 56, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #FF6B35;
-}
-
 .pillar-card h3 {
   position: relative;
   z-index: 1;
   font-size: 1.24rem;
-  margin-top: 1.15rem;
   color: var(--bg-color);
 }
 
