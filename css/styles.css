@@ -516,11 +516,61 @@ textarea:focus-visible {
   flex-shrink: 0;
 }
 
-/* Dark contrast band */
+/* Dark contrast band — Apple iOS Liquid Glass styling */
 .band-dark {
+  position: relative;
+  overflow: hidden;
   background: var(--ink);
   color: var(--bg-color);
-  padding: clamp(4rem, 7vw, 5.75rem) 0;
+  padding: clamp(4.25rem, 7.5vw, 6.25rem) 0;
+}
+
+.band-dark > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.glass-orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.glass-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  will-change: transform;
+  opacity: 0.52;
+}
+
+.glass-orb--a {
+  width: clamp(260px, 34vw, 460px);
+  height: clamp(260px, 34vw, 460px);
+  top: -120px;
+  left: 6%;
+  background: radial-gradient(circle, rgba(255, 69, 0, 0.55), transparent 68%);
+  animation: orbDriftA 14s ease-in-out infinite alternate;
+}
+
+.glass-orb--b {
+  width: clamp(240px, 30vw, 420px);
+  height: clamp(240px, 30vw, 420px);
+  bottom: -140px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(255, 168, 120, 0.36), transparent 68%);
+  animation: orbDriftB 17s ease-in-out infinite alternate;
+}
+
+.glass-orb--c {
+  width: clamp(220px, 28vw, 380px);
+  height: clamp(220px, 28vw, 380px);
+  top: 25%;
+  left: 44%;
+  background: radial-gradient(circle, rgba(220, 228, 240, 0.2), transparent 70%);
+  animation: orbDriftC 20s ease-in-out infinite alternate;
 }
 
 .band-header h2 {
@@ -533,32 +583,118 @@ textarea:focus-visible {
   margin-top: 2.5rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .pillar-card {
-  background: var(--ink-surface);
-  border-radius: var(--radius-md);
-  padding: 1.9rem;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.9rem;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 52%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 22px 48px -24px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.28s ease,
+    box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Pointer-tracking liquid specular highlight */
+.pillar-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--gx, 30%) var(--gy, 10%),
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 110, 56, 0.06) 38%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+/* Diagonal iOS glass light sweep on reveal / hover */
+.pillar-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -65%;
+  width: 55%;
+  height: 180%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 36%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.04) 64%,
+    transparent 100%
+  );
+  transform: translate3d(-120%, 0, 0) skewX(-18deg);
+}
+
+.pillar-card.is-visible::after {
+  animation: glassSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) 1 both;
 }
 
 .pillar-card:hover {
-  transform: translateY(-3px);
-  background: #282825;
+  transform: translateY(-5px) scale(1.01);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 56px -22px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.pillar-card:hover::before {
+  opacity: 1;
+}
+
+.pillar-card .mono-num {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 69, 0, 0.16);
+  border: 1px solid rgba(255, 110, 56, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FF6B35;
 }
 
 .pillar-card h3 {
-  font-size: 1.22rem;
-  margin-top: 0.9rem;
+  position: relative;
+  z-index: 1;
+  font-size: 1.24rem;
+  margin-top: 1.15rem;
   color: var(--bg-color);
 }
 
 .pillar-card p {
+  position: relative;
+  z-index: 1;
   margin-top: 0.65rem;
   font-size: 0.94rem;
-  color: var(--muted-light);
-  line-height: 1.6;
+  color: rgba(245, 244, 240, 0.78);
+  line-height: 1.62;
 }
 
 /* Parts Catalog */
@@ -1235,11 +1371,27 @@ textarea::placeholder {
 }
 
 [data-theme="dark"] .pillar-card {
-  background: #171715;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 [data-theme="dark"] .pillar-card:hover {
-  background: #1F1F1D;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.045) 52%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="dark"] .glass-orb {
+  opacity: 0.44;
 }
 
 [data-theme="dark"] .spec-panel {
@@ -1604,6 +1756,47 @@ textarea::placeholder {
   }
 }
 
+@keyframes glassSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(420%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes orbDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(140px, 90px, 0) scale(1.16);
+  }
+}
+
+@keyframes orbDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-160px, -70px, 0) scale(1.12);
+  }
+}
+
+@keyframes orbDriftC {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  100% {
+    transform: translate3d(-90px, 60px, 0) scale(1.18);
+  }
+}
+
 @keyframes cardIn {
   from {
     opacity: 0;
@@ -1717,6 +1910,15 @@ html.is-theme-morphing .contact-details {
     clip-path: none !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  .glass-orb,
+  .pillar-card.is-visible::after {
+    animation: none !important;
+  }
+
+  .pillar-card::before {
+    display: none;
   }
 
   .scroll-progress {

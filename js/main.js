@@ -189,6 +189,28 @@ if ("IntersectionObserver" in window && trackedSections.length > 0) {
   trackedSections.forEach((sec) => spy.observe(sec));
 }
 
+// 4) Pointer-tracking liquid glass reflection on "Why Us" pillar cards
+if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll(".pillar-card").forEach((card) => {
+    let glowRaf = null;
+    let nextX = 0;
+    let nextY = 0;
+
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      nextX = ((event.clientX - rect.left) / rect.width) * 100;
+      nextY = ((event.clientY - rect.top) / rect.height) * 100;
+      if (!glowRaf) {
+        glowRaf = window.requestAnimationFrame(() => {
+          card.style.setProperty("--gx", `${nextX.toFixed(1)}%`);
+          card.style.setProperty("--gy", `${nextY.toFixed(1)}%`);
+          glowRaf = null;
+        });
+      }
+    }, { passive: true });
+  });
+}
+
 // Mobile navigation toggle
 const menuToggle = document.querySelector(".menu-toggle");
 const navMenu = document.querySelector(".nav-menu");
